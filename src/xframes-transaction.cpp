@@ -401,6 +401,24 @@ int xf_element_op(xf_surface* surface, int id, const char* operation) {
     catch (...) { lastError = "Element operation failed"; }
     return 0;
 }
+namespace {
+int logText(xf_surface* surface, int id, const char* utf8, size_t length, bool replace) {
+    try {
+        if (!surface) throw std::invalid_argument("Surface required");
+        if (replace) surface->runtime.SetLogText(id, utf8, length);
+        else surface->runtime.AppendLogText(id, utf8, length);
+        return 1;
+    } catch (const std::exception& error) { lastError = error.what(); }
+    catch (...) { lastError = "Log text failed"; }
+    return 0;
+}
+}
+int xf_set_text(xf_surface* surface, int id, const char* utf8, size_t length) {
+    return logText(surface, id, utf8, length, true);
+}
+int xf_append_text(xf_surface* surface, int id, const char* utf8, size_t length) {
+    return logText(surface, id, utf8, length, false);
+}
 const char* xf_state(xf_surface* surface) {
     return jsonCall(surface, [](XFrames& runtime) { return runtime.GetCommitState(); });
 }

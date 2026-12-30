@@ -11,6 +11,8 @@
 #define XF_API __attribute__((visibility("default")))
 #endif
 
+#include <stddef.h>
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -39,6 +41,13 @@ XF_API const char* xf_apply(xf_surface* surface, const char* wire);
  * serialized with commits. Returns 0 and sets xf_last_error for malformed JSON, a missing op,
  * an unknown node or a quarantined surface. Operation names a widget does not know are ignored. */
 XF_API int xf_element_op(xf_surface* surface, int id, const char* operation);
+/* Additive ABI-1 extension: replace a log view's text, or append to it. utf8 is length bytes, not
+ * NUL-terminated, and may hold NULs; length 0 clears (set) or does nothing (append). Nothing is parsed.
+ * Returns 1 once the widget holds the text, serialized with commits, or 0 and sets xf_last_error for a
+ * null surface, a null utf8 with a nonzero length, an unknown node, a node that is not a
+ * clipped-multi-line-text-renderer, or a quarantined surface. */
+XF_API int xf_set_text(xf_surface* surface, int id, const char* utf8, size_t length);
+XF_API int xf_append_text(xf_surface* surface, int id, const char* utf8, size_t length);
 XF_API const char* xf_state(xf_surface* surface);
 XF_API const char* xf_diagnostics(xf_surface* surface);
 /* Success proves safe release. On failure retain the handle and dependent resources. */

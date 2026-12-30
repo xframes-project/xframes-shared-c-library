@@ -34,6 +34,13 @@ to a live node. It returns once the widget has handled the operation, serialized
 with commits, and reports malformed operations and unknown nodes through
 `xf_last_error`. Operation names a widget does not know are ignored.
 
+The additive ABI-1 extensions `xf_set_text` and `xf_append_text` replace or
+append to a log view's (`clipped-multi-line-text-renderer`) text. They take UTF-8
+bytes and a length, parse nothing, keep NULs, return once the widget holds the
+text, serialized with commits, and report a null surface, an unknown node, a node
+that is not a log view or a quarantined surface through `xf_last_error`. Log text
+is not a widget operation (xframes-core ADR 0017).
+
 The engine is built from the `xframes` submodule, which follows `main`. Its
 `virtual-table` element keeps rows in the application: it shows a window of rows
 sent as props and reports the rows on screen as `tableRange` events (`first`,
