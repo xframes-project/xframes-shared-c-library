@@ -389,13 +389,12 @@ const char* xf_apply(xf_surface* surface, const char* wire) {
 int xf_element_op(xf_surface* surface, int id, const char* operation) {
     try {
         if (!surface || !operation) throw std::invalid_argument("Surface and operation required");
-        // The engine ignores malformed operations and unknown nodes; report them instead.
+        // Parsed once: the engine takes the value checked here, and reports an unknown node.
         const auto parsed = json::parse(operation);
         if (!parsed.is_object() || !parsed.contains("op") || !parsed["op"].is_string())
             throw std::invalid_argument("Operation must be an object with a string op");
-        if (!surface->runtime.IsElementAlive(id)) throw std::invalid_argument("Unknown node or quarantined surface");
-        std::string payload(operation);
-        surface->runtime.QueueElementInternalOp(id, payload);
+        if (!surface->runtime.DeliverElementInternalOp(id, parsed))
+            throw std::invalid_argument("Unknown node or quarantined surface");
         return 1;
     } catch (const std::exception& error) { lastError = error.what(); }
     catch (...) { lastError = "Element operation failed"; }
@@ -555,9 +554,8 @@ extern "C" XF_API int xf_test_control(xf_surface* surface, const char* wire) {
                 // then its textChanged event is raised and numbered like any other.
                 const int id = command.at("nodeId").get<int>();
                 const auto value = command.at("value").get<std::string>();
-                if (!surface->runtime.IsElementAlive(id)) throw std::invalid_argument("Unknown node");
-                std::string setValue = json{{"op", "setValue"}, {"value", value}}.dump();
-                surface->runtime.QueueElementInternalOp(id, setValue);
+                if (!surface->runtime.DeliverElementInternalOp(id, json{{"op", "setValue"}, {"value", value}}))
+                    throw std::invalid_argument("Unknown node");
                 state.Event("textChanged", id, value);
             } else {
                 const std::lock_guard lock(state.gate);
