@@ -419,6 +419,24 @@ int xf_set_text(xf_surface* surface, int id, const char* utf8, size_t length) {
 int xf_append_text(xf_surface* surface, int id, const char* utf8, size_t length) {
     return logText(surface, id, utf8, length, false);
 }
+namespace {
+int plotPoints(xf_surface* surface, int id, int series, const double* xy, size_t count, bool replace) {
+    try {
+        if (!surface) throw std::invalid_argument("Surface required");
+        if (replace) surface->runtime.SetPlotPoints(id, series, xy, count);
+        else surface->runtime.AppendPlotPoints(id, series, xy, count);
+        return 1;
+    } catch (const std::exception& error) { lastError = error.what(); }
+    catch (...) { lastError = "Plot points failed"; }
+    return 0;
+}
+}
+int xf_set_points(xf_surface* surface, int id, int series, const double* xy, size_t count) {
+    return plotPoints(surface, id, series, xy, count, true);
+}
+int xf_append_points(xf_surface* surface, int id, int series, const double* xy, size_t count) {
+    return plotPoints(surface, id, series, xy, count, false);
+}
 const char* xf_state(xf_surface* surface) {
     return jsonCall(surface, [](XFrames& runtime) { return runtime.GetCommitState(); });
 }

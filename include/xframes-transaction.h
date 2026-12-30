@@ -48,6 +48,13 @@ XF_API int xf_element_op(xf_surface* surface, int id, const char* operation);
  * clipped-multi-line-text-renderer, or a quarantined surface. */
 XF_API int xf_set_text(xf_surface* surface, int id, const char* utf8, size_t length);
 XF_API int xf_append_text(xf_surface* surface, int id, const char* utf8, size_t length);
+/* Additive ABI-1 extension: replace one series of a line plot, or append to it. xy is count x, y pairs of
+ * doubles, interleaved; count 0 clears the series (set) or does nothing (append). The series keeps its
+ * newest dataPointsLimit points. Returns 1 once the widget holds the points, serialized with commits, or 0
+ * and sets xf_last_error for a null surface, a null xy with a nonzero count, an unknown node, a node that
+ * is not a plot-line, a series index the plot does not have, or a quarantined surface. */
+XF_API int xf_set_points(xf_surface* surface, int id, int series, const double* xy, size_t count);
+XF_API int xf_append_points(xf_surface* surface, int id, int series, const double* xy, size_t count);
 XF_API const char* xf_state(xf_surface* surface);
 XF_API const char* xf_diagnostics(xf_surface* surface);
 /* Success proves safe release. On failure retain the handle and dependent resources. */
