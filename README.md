@@ -42,13 +42,14 @@ that is not a log view or a quarantined surface through `xf_last_error`. Log tex
 is not a widget operation (xframes-core ADR 0017).
 
 The additive ABI-1 extensions `xf_set_points` and `xf_append_points` replace or
-append to one series of a line plot (`plot-line`) or of a scatter plot
-(`plot-scatter`), whose one series is 0. They take a series index, x
+append to one series of a line plot (`plot-line`), of a scatter plot
+(`plot-scatter`), whose one series is 0, or of a composite plot's line item
+(`plot-item-line`, xframes-core ADR 0019), whose one series is also 0. They take a series index, x
 and y doubles as interleaved pairs and a count of pairs, parse nothing, keep the
 series' newest `dataPointsLimit` points, trimming once per call, return once the
 widget holds the points, serialized with commits, and report a null surface, null
 points with a nonzero count, an unknown node, a node that is not a line or scatter
-plot, a series index it does not have or a quarantined surface through `xf_last_error`.
+plot or a line item, a series index it does not have or a quarantined surface through `xf_last_error`.
 Plot points are not widget operations (xframes-core ADR 0018).
 
 The engine is built from the `xframes` submodule, which follows `main`. Its
