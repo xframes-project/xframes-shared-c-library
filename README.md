@@ -52,6 +52,14 @@ points with a nonzero count, an unknown node, a node that is not a line or scatt
 plot or a line item, a series index it does not have or a quarantined surface through `xf_last_error`.
 Plot points are not widget operations (xframes-core ADR 0018).
 
+The additive ABI-1 extension `xf_set_candles` replaces the rows of a composite plot's
+candles item (`plot-item-candles`, xframes-core ADR 0019): rows of five doubles, time,
+open, high, low and close, and a count of rows. It parses nothing, sets the rows whole
+(no rows clears them; there is no append), keeps the item's newest `dataPointsLimit`
+rows, returns once the item holds them, serialized with commits, and reports a null
+surface, null rows with a nonzero count, an unknown node, a node that is not a candles
+item or a quarantined surface through `xf_last_error`. Candles are not widget operations.
+
 The engine is built from the `xframes` submodule, which follows `main`. Its
 `virtual-table` element keeps rows in the application: it shows a window of rows
 sent as props and reports the rows on screen as `tableRange` events (`first`,

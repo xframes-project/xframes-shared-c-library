@@ -57,6 +57,12 @@ XF_API int xf_append_text(xf_surface* surface, int id, const char* utf8, size_t 
  * quarantined surface. */
 XF_API int xf_set_points(xf_surface* surface, int id, int series, const double* xy, size_t count);
 XF_API int xf_append_points(xf_surface* surface, int id, int series, const double* xy, size_t count);
+/* Additive ABI-1 extension: replace a composite plot's candles item's (plot-item-candles) rows. rows is
+ * count rows of five doubles each: time, open, high, low and close; count 0 clears them. There is no
+ * append. The item keeps its newest dataPointsLimit rows. Returns 1 once the item holds the rows,
+ * serialized with commits, or 0 and sets xf_last_error for a null surface, a null rows with a nonzero
+ * count, an unknown node, a node that is not a candles item, or a quarantined surface. */
+XF_API int xf_set_candles(xf_surface* surface, int id, const double* rows, size_t count);
 XF_API const char* xf_state(xf_surface* surface);
 XF_API const char* xf_diagnostics(xf_surface* surface);
 /* Success proves safe release. On failure retain the handle and dependent resources. */

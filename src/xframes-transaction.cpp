@@ -436,6 +436,15 @@ int xf_set_points(xf_surface* surface, int id, int series, const double* xy, siz
 int xf_append_points(xf_surface* surface, int id, int series, const double* xy, size_t count) {
     return plotPoints(surface, id, series, xy, count, false);
 }
+int xf_set_candles(xf_surface* surface, int id, const double* rows, size_t count) {
+    try {
+        if (!surface) throw std::invalid_argument("Surface required");
+        surface->runtime.SetCandles(id, rows, count);
+        return 1;
+    } catch (const std::exception& error) { lastError = error.what(); }
+    catch (...) { lastError = "Candles failed"; }
+    return 0;
+}
 const char* xf_state(xf_surface* surface) {
     return jsonCall(surface, [](XFrames& runtime) { return runtime.GetCommitState(); });
 }
